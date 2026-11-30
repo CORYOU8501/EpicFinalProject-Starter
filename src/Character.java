@@ -1,7 +1,7 @@
 /**
- * Represents a character in the game.
- *
- * Programmers will expand this class in later weeks.
+ * Operation Nightfall - Week 3
+ * Parent class for all mission operators.
+ * Stores the attributes and behaviors shared by operators.
  */
 public class Character {
 
@@ -31,5 +31,10 @@ public class Character {
 
     public String getSummary() {
         return "Character: " + name + " | Power: " + power;
+    }
+
+    // Default behavior that specialized operators can override.
+    public void performAction() {
+        System.out.println(name + " is awaiting mission orders.");
     }
 }

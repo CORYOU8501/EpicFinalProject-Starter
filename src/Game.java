@@ -3,10 +3,13 @@ import java.util.ArrayList;
 
 /**
  * Operation Nightfall
- * Final Project - Week 2
+ * Final Project - Week 3
  *
  * Controls Mission Control, operator registration,
- * mission environments, and tactical team management.
+ * mission environments, and specialized team deployment.
+ *
+ * Demonstrates inheritance, method overriding,
+ * and polymorphism through multiple operator types.
  */
 public class Game {
 
@@ -14,12 +17,32 @@ public class Game {
     private Player player;
     private boolean running;
     private ArrayList<TacticalOperator> tacticalTeam;
+    private ArrayList<Character> specializedTeam;
 
-    // Prepares the game and tactical team collection.
+    // Prepares Mission Control and both team collections.
     public Game() {
         input = new Scanner(System.in);
         running = true;
         tacticalTeam = new ArrayList<>();
+        specializedTeam = new ArrayList<>();
+
+        initializeSpecializedTeam();
+    }
+
+    // Creates operators with different mission capabilities.
+    private void initializeSpecializedTeam() {
+
+        specializedTeam.add(new TacticalOperator(
+            "Vanguard", "Tactical Support", 92, "Sector Alpha"
+        ));
+
+        specializedTeam.add(new ReconOperator(
+            "Ghost", 88, "Northern Outpost"
+        ));
+
+        specializedTeam.add(new CyberOperator(
+            "Cipher", 95, "Command Network"
+        ));
     }
 
     // Starts Mission Control and keeps the menu running.
@@ -64,15 +87,21 @@ public class Game {
                     exitGame();
                     break;
 
+                case 8:
+                    deploySpecializedOperators();
+                    break;
+
                 default:
-                    System.out.println("Invalid selection. Choose a number from 1 to 7.");
+                    System.out.println(
+                        "Invalid selection. Choose a number from 1 to 8."
+                    );
             }
         }
 
         input.close();
     }
 
-    // Displays the main mission control menu.
+    // Displays the main Mission Control menu.
     private void displayMenu() {
         System.out.println();
         System.out.println("========== OPERATION NIGHTFALL ==========");
@@ -85,6 +114,7 @@ public class Game {
         System.out.println("5. Recruit Tactical Team Member");
         System.out.println("6. View Tactical Team Roster");
         System.out.println("7. Exit Mission Control");
+        System.out.println("8. Deploy Specialized Operators");
         System.out.println("=========================================");
     }
 
@@ -115,7 +145,9 @@ public class Game {
     // Allows the operator to select a mission environment.
     private void chooseGameMode() {
         if (player == null) {
-            System.out.println("Register your operator before selecting a mission.");
+            System.out.println(
+                "Register your operator before selecting a mission."
+            );
             return;
         }
 
@@ -151,7 +183,9 @@ public class Game {
         System.out.println("Mission environment confirmed!");
         System.out.println("Assigned environment: "
             + player.getGameMode().getDisplayName());
-        System.out.println("Await further instructions from Mission Control.");
+        System.out.println(
+            "Await further instructions from Mission Control."
+        );
     }
 
     // Displays the current operator profile.
@@ -173,7 +207,10 @@ public class Game {
                 : player.getGameMode().getDisplayName()));
 
         System.out.println("Current Status: Awaiting Deployment");
-        System.out.println("Assigned Team Members: " + tacticalTeam.size());
+        System.out.println("Recruited Team Members: "
+            + tacticalTeam.size());
+        System.out.println("Available Deployment Operators: "
+            + specializedTeam.size());
         System.out.println("=========================================");
     }
 
@@ -200,17 +237,28 @@ public class Game {
 
         System.out.println();
         System.out.println("MISSION OBJECTIVE:");
-        System.out.println("Prepare for deployment into your assigned environment.");
-        System.out.println("Review your operator profile and await mission orders.");
-        System.out.println("Tactical Team Strength: " + tacticalTeam.size());
+        System.out.println(
+            "Prepare for deployment into your assigned environment."
+        );
+        System.out.println(
+            "Review your operator profile and await mission orders."
+        );
+
+        System.out.println("Tactical Team Strength: "
+            + tacticalTeam.size());
+
+        System.out.println("Available Deployment Operators: "
+            + specializedTeam.size());
+
         System.out.println();
         System.out.println("MISSION STATUS: PREPARATION PHASE");
-        System.out.println("Additional missions will become available");
-        System.out.println("as the project develops.");
+        System.out.println(
+            "Specialized operators are available through Option 8."
+        );
         System.out.println("======================================");
     }
 
-    // Creates a new tactical operator and adds it to the collection.
+    // Creates a tactical operator and adds it to both collections.
     private void registerTacticalOperator() {
         Utils.printHeader("TACTICAL TEAM RECRUITMENT");
 
@@ -243,14 +291,16 @@ public class Game {
         );
 
         tacticalTeam.add(recruit);
+        specializedTeam.add(recruit);
 
         System.out.println();
         System.out.println("Recruitment successful!");
         System.out.println(callSign + " has joined Operation Nightfall.");
-        System.out.println("Total team members: " + tacticalTeam.size());
+        System.out.println("Total recruited members: "
+            + tacticalTeam.size());
     }
 
-    // Displays every tactical operator stored in the ArrayList.
+    // Displays every manually recruited tactical operator.
     private void displayTacticalTeam() {
         Utils.printHeader("TACTICAL TEAM ROSTER");
 
@@ -271,14 +321,51 @@ public class Game {
             (double) totalReadiness / tacticalTeam.size();
 
         System.out.println("Total Operators: " + tacticalTeam.size());
-        System.out.printf("Team Readiness Average: %.1f%%%n",
-            averageReadiness);
+
+        System.out.printf(
+            "Team Readiness Average: %.1f%%%n", averageReadiness
+        );
 
         if (averageReadiness >= 80) {
             System.out.println("Team Status: Deployment Ready");
         } else {
-            System.out.println("Team Status: Additional Training Required");
+            System.out.println(
+                "Team Status: Additional Training Required"
+            );
         }
+    }
+
+    // Demonstrates polymorphism using parent class references.
+    private void deploySpecializedOperators() {
+
+        Utils.printHeader("SPECIALIZED OPERATOR DEPLOYMENT");
+
+        System.out.println("Mission designation: Operation Silent Horizon");
+        System.out.println("Deployment authorization: CONFIRMED");
+        System.out.println("Initiating operator assignments...");
+        System.out.println();
+
+        // Each object is treated as a Character, but Java
+        // executes the method belonging to its actual subclass.
+        for (Character operator : specializedTeam) {
+
+            System.out.println("-----------------------------------------");
+
+            System.out.println("Operator: " + operator.getName());
+            System.out.println("Power Rating: " + operator.getPower());
+
+            System.out.println("Operator Type: "
+                + operator.getClass().getSimpleName());
+
+            operator.performAction();
+        }
+
+        System.out.println("-----------------------------------------");
+        System.out.println("Total Operators Deployed: "
+            + specializedTeam.size());
+
+        System.out.println("All specialized assignments initiated.");
+        System.out.println("MISSION STATUS: DEPLOYMENT ACTIVE");
     }
 
     // Safely ends the game loop.

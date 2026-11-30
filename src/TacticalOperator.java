@@ -1,6 +1,10 @@
-public class TacticalOperator {
+/**
+ * Operation Nightfall - Week 3
+ * Represents a tactical support operator assigned to a mission.
+ * Inherits shared character attributes from the parent class.
+ */
+public class TacticalOperator extends Character {
 
-    private String callSign;
     private String specialty;
     private int readinessLevel;
     private String missionZone;
@@ -8,7 +12,9 @@ public class TacticalOperator {
     // Constructor
     public TacticalOperator(String callSign, String specialty,
                             int readinessLevel, String missionZone) {
-        this.callSign = callSign;
+
+        super(callSign, readinessLevel);
+
         this.specialty = specialty;
         this.readinessLevel = readinessLevel;
         this.missionZone = missionZone;
@@ -16,11 +22,11 @@ public class TacticalOperator {
 
     // Getters and setters
     public String getCallSign() {
-        return callSign;
+        return getName();
     }
 
     public void setCallSign(String callSign) {
-        this.callSign = callSign;
+        setName(callSign);
     }
 
     public String getSpecialty() {
@@ -47,13 +53,21 @@ public class TacticalOperator {
         this.missionZone = missionZone;
     }
 
-    // Display an operator's mission information
+    // Display the operator's mission information.
     public void displayOperator() {
         System.out.println("----------------------------");
-        System.out.println("Call Sign: " + callSign);
+        System.out.println("Call Sign: " + getCallSign());
         System.out.println("Specialty: " + specialty);
         System.out.println("Readiness: " + readinessLevel + "%");
         System.out.println("Mission Zone: " + missionZone);
         System.out.println("----------------------------");
+    }
+
+    // Specialized behavior for tactical operators.
+    @Override
+    public void performAction() {
+        System.out.println(getCallSign()
+                + " is coordinating tactical support in "
+                + missionZone + ".");
     }
 }
