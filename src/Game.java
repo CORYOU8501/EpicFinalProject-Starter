@@ -3,16 +3,17 @@ import java.util.ArrayList;
 
 /**
  * Operation Nightfall
- * Final Project - Week 3
+ * Final Project - Week 4
  *
- * Controls Mission Control, operator registration,
- * mission environments, and specialized team deployment.
+ * Controls operator registration, mission environments,
+ * specialized team deployment, and tactical missions.
  *
- * Demonstrates inheritance, method overriding,
- * and polymorphism through multiple operator types.
+ * Includes operator progression, medical recovery,
+ * inheritance, method overriding, and polymorphism.
  */
 public class Game {
 
+    private final MissionControl missionControl = new MissionControl();
     private Scanner input;
     private Player player;
     private boolean running;
@@ -91,9 +92,25 @@ public class Game {
                     deploySpecializedOperators();
                     break;
 
+                case 9:
+                    openMissionMenu();
+                    break;
+
+                case 10:
+                    if (playerRegistered()) {
+                        missionControl.recoverOperator();
+                    }
+                    break;
+
+                case 11:
+                    if (playerRegistered()) {
+                        missionControl.displayStatus();
+                    }
+                    break;
+
                 default:
                     System.out.println(
-                        "Invalid selection. Choose a number from 1 to 8."
+                        "Invalid selection. Choose a number from 1 to 11."
                     );
             }
         }
@@ -115,6 +132,9 @@ public class Game {
         System.out.println("6. View Tactical Team Roster");
         System.out.println("7. Exit Mission Control");
         System.out.println("8. Deploy Specialized Operators");
+        System.out.println("9. Launch Tactical Mission");
+        System.out.println("10. Visit Medical Station");
+        System.out.println("11. View Mission Progress");
         System.out.println("=========================================");
     }
 
@@ -188,7 +208,7 @@ public class Game {
         );
     }
 
-    // Displays the current operator profile.
+    // Displays the current operator profile and progression.
     private void viewPlayer() {
         if (player == null) {
             System.out.println("No operator registered.");
@@ -199,18 +219,20 @@ public class Game {
         Utils.printHeader("OPERATOR PROFILE");
 
         System.out.println("Operator Name: " + player.getName());
-        System.out.println("Operator Level: " + player.getLevel());
 
         System.out.println("Mission Environment: "
             + (player.getGameMode() == null
                 ? "Not assigned"
                 : player.getGameMode().getDisplayName()));
 
-        System.out.println("Current Status: Awaiting Deployment");
+        missionControl.displayStatus();
+
         System.out.println("Recruited Team Members: "
             + tacticalTeam.size());
+
         System.out.println("Available Deployment Operators: "
             + specializedTeam.size());
+
         System.out.println("=========================================");
     }
 
@@ -241,7 +263,7 @@ public class Game {
             "Prepare for deployment into your assigned environment."
         );
         System.out.println(
-            "Review your operator profile and await mission orders."
+            "Review your operator profile and select a tactical mission."
         );
 
         System.out.println("Tactical Team Strength: "
@@ -254,6 +276,9 @@ public class Game {
         System.out.println("MISSION STATUS: PREPARATION PHASE");
         System.out.println(
             "Specialized operators are available through Option 8."
+        );
+        System.out.println(
+            "Launch a tactical mission through Option 9."
         );
         System.out.println("======================================");
     }
@@ -345,8 +370,7 @@ public class Game {
         System.out.println("Initiating operator assignments...");
         System.out.println();
 
-        // Each object is treated as a Character, but Java
-        // executes the method belonging to its actual subclass.
+        // Java executes the method belonging to each subclass.
         for (Character operator : specializedTeam) {
 
             System.out.println("-----------------------------------------");
@@ -366,6 +390,68 @@ public class Game {
 
         System.out.println("All specialized assignments initiated.");
         System.out.println("MISSION STATUS: DEPLOYMENT ACTIVE");
+    }
+
+    // Checks whether the player has registered an operator.
+    private boolean playerRegistered() {
+
+        if (player == null) {
+            System.out.println(
+                "Register your operator using Option 1 first."
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    // Allows the player to select and launch a tactical mission.
+    private void openMissionMenu() {
+
+        if (!playerRegistered()) {
+            return;
+        }
+
+        if (player.getGameMode() == null) {
+            System.out.println(
+                "Select a mission environment using Option 2 first."
+            );
+            return;
+        }
+
+        Utils.printHeader("NIGHTFALL OPERATIONS");
+
+        System.out.println("Operator: " + player.getName());
+
+        System.out.println("Assigned Environment: "
+            + player.getGameMode().getDisplayName());
+
+        System.out.println();
+        System.out.println("1. Silent Watch - Low Risk");
+        System.out.println("   Success chance: 90% | Reward: 50 XP");
+
+        System.out.println("2. Broken Signal - Moderate Risk");
+        System.out.println("   Success chance: 75% | Reward: 100 XP");
+
+        System.out.println("3. Midnight Extraction - High Risk");
+        System.out.println("   Success chance: 60% | Reward: 150 XP");
+
+        System.out.println("4. Return to Main Menu");
+
+        int choice = Utils.readInt(
+            input, "Select your operation: "
+        );
+
+        if (choice == 4) {
+            return;
+        }
+
+        if (choice < 1 || choice > 3) {
+            System.out.println("Invalid operation selection.");
+            return;
+        }
+
+        missionControl.launchMission(choice);
     }
 
     // Safely ends the game loop.
