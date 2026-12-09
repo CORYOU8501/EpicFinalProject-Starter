@@ -1,17 +1,25 @@
 import java.util.Random;
 
+/**
+ * Operation Nightfall - Week 4
+ * Manages tactical missions, operator health,
+ * experience, credits, and mission progression.
+ */
 public class MissionControl {
 
+    // Tracks the operator's current stats throughout gameplay.
     private int health = 100;
     private int xp = 0;
     private int credits = 0;
     private int completedMissions = 0;
     private int attemptedMissions = 0;
 
+    // Generates unpredictable mission outcomes.
     private final Random random = new Random();
 
     public void launchMission(int choice) {
 
+        // Prevents deployment when operator health is too low.
         if (health < 30) {
             System.out.println("Deployment denied. Medical recovery required.");
             return;
@@ -22,6 +30,7 @@ public class MissionControl {
         int reward;
         int damage;
 
+        // Assigns different risks and rewards to each mission.
         switch (choice) {
             case 1:
                 missionName = "Silent Watch";
@@ -49,15 +58,19 @@ public class MissionControl {
                 return;
         }
 
+        // Records each valid mission attempt.
         attemptedMissions++;
 
         System.out.println("\n===== NIGHTFALL MISSION REPORT =====");
         System.out.println("Operation: " + missionName);
         System.out.println("Operator deployed...");
 
+        // Determines whether the mission succeeds or fails.
         int roll = random.nextInt(100) + 1;
 
         if (roll <= successRate) {
+
+            // Rewards successful missions and applies minor damage.
             completedMissions++;
             xp += reward;
             credits += reward / 2;
@@ -69,6 +82,8 @@ public class MissionControl {
             System.out.println("Health lost: " + damage / 2);
 
         } else {
+
+            // Failed missions cause damage but still award experience.
             health -= damage;
             xp += 10;
 
@@ -77,15 +92,18 @@ public class MissionControl {
             System.out.println("Experience earned: 10 XP");
         }
 
+        // Prevents health from dropping below zero.
         health = Math.max(0, health);
 
         displayStatus();
     }
 
+    // Restores operator health between deployments.
     public void recoverOperator() {
 
         int previousHealth = health;
 
+        // Prevents medical recovery from exceeding maximum health.
         health = Math.min(100, health + 40);
 
         System.out.println("\n===== MEDICAL STATION =====");
@@ -96,8 +114,10 @@ public class MissionControl {
         displayStatus();
     }
 
+    // Displays the operator's current stats and mission progress.
     public void displayStatus() {
 
+        // The operator gains one level for every 100 XP earned.
         int level = 1 + xp / 100;
 
         System.out.println("\n===== OPERATOR STATUS =====");
